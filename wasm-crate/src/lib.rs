@@ -1,6 +1,115 @@
+use nalgebra::{Point2, Rotation2, Vector2};
 use wasm_bindgen::prelude::*;
 
+const WORLD_WIDTH: f64 = 2550.0;
+const WORLD_HEIGHT: f64 = 1440.0;
+const CANNON_PIVOT_X: f64 = 335.0;
+const CANNON_PIVOT_Y: f64 = 585.0;
+const BARREL_LENGTH: f64 = 165.0;
+const GRAVITY_Y: f64 = 500.0;
+const DEFAULT_ANGLE_DEG: f64 = 45.0;
+const DEFAULT_POWER: f64 = 800.0;
+
+#[derive(Clone)]
+struct Projectile {
+    position: Point2<f64>,
+    velocity: Vector2<f64>,
+}
+
 #[wasm_bindgen]
-pub fn greet(name: &str) -> String {
-    format!("Hello, {}!", name)
+pub struct Game {
+    angle_deg: f64,
+    power: f64,
+    projectile: Option<Projectile>,
+}
+
+fn launch_direction(angle_deg: f64) -> Vector2<f64> {
+    let angle_rad = angle_deg.to_radians();
+    let rotation = Rotation2::new(-angle_rad);
+    rotation * Vector2::new(1.0, 0.0)
+}
+
+fn barrel_tip(angle_deg: f64) -> Point2<f64> {
+    let pivot = Point2::new(CANNON_PIVOT_X, CANNON_PIVOT_Y);
+    pivot + launch_direction(angle_deg) * BARREL_LENGTH
+}
+
+fn initial_velocity(angle_deg: f64, power: f64) -> Vector2<f64> {
+    launch_direction(angle_deg) * power
+}
+
+fn step_projectile(position: &mut Point2<f64>, velocity: &mut Vector2<f64>, dt: f64) {
+    let gravity = Vector2::new(0.0, GRAVITY_Y);
+    *velocity += gravity * dt;
+    *position += *velocity * dt;
+}
+
+#[wasm_bindgen]
+impl Game {
+    #[wasm_bindgen(constructor)]
+    pub fn new() -> Game {
+        console_error_panic_hook::set_once();
+
+        Game {
+            angle_deg: DEFAULT_ANGLE_DEG,
+            power: DEFAULT_POWER,
+            projectile: None,
+        }
+    }
+
+    pub fn fire(&mut self) {
+        if self.projectile.is_some() {
+            return;
+        }
+
+        let start = barrel_tip(self.angle_deg);
+        let velocity = initial_velocity(self.angle_deg, self.power);
+
+        self.projectile = Some(Projectile {
+            position: start,
+            velocity,
+        });
+    }
+
+    pub fn update(&mut self, dt: f64) {
+        if let Some(projectile) = &mut self.projectile {
+            step_projectile(&mut projectile.position, &mut projectile.velocity, dt);
+
+            let x = projectile.position.x;
+            let y = projectile.position.y;
+
+            let out_of_bounds =
+                x < 0.0 || x > WORLD_WIDTH || y < 0.0 || y > WORLD_HEIGHT;
+
+            if out_of_bounds {
+                self.projectile = None;
+            }
+        }
+    }
+
+    pub fn projectile_active(&self) -> bool {
+        self.projectile.is_some()
+    }
+
+    pub fn projectile_x(&self) -> f64 {
+        self.projectile
+            .as_ref()
+            .map(|p| p.position.x)
+            .unwrap_or(-9999.0)
+    }
+
+    pub fn projectile_y(&self) -> f64 {
+        self.projectile
+            .as_ref()
+            .map(|p| p.position.y)
+            .unwrap_or(-9999.0)
+    }
+
+    pub fn angle(&self) -> f64 {
+        self.angle_deg
+    }
+
+    pub fn power(&self) -> f64 {
+        self.power
+    }
 }

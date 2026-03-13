@@ -8,3 +8,5 @@ crate-type = ["cdylib"]
 
 [dependencies]
 wasm-bindgen = "0.2"
+nalgebra = "0.34"
+console_error_panic_hook = "0.1"
