@@ -112,4 +112,12 @@ impl Game {
     pub fn power(&self) -> f64 {
         self.power
     }
+
+    pub fn set_angle(&mut self, angle_deg: f64) {
+        self.angle_deg = angle_deg.clamp(10.0, 80.0);
+    }
+
+    pub fn set_power(&mut self, power: f64) {
+        self.power = power.clamp(400.0, 2000.0);
+    }
 }
