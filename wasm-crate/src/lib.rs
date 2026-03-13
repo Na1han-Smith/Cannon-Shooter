@@ -3,12 +3,12 @@ use wasm_bindgen::prelude::*;
 
 const WORLD_WIDTH: f64 = 2550.0;
 const WORLD_HEIGHT: f64 = 1440.0;
-const CANNON_PIVOT_X: f64 = 335.0;
-const CANNON_PIVOT_Y: f64 = 585.0;
+const CANNON_PIVOT_X: f64 = 500.0;
+const CANNON_PIVOT_Y: f64 = 950.0;
 const BARREL_LENGTH: f64 = 165.0;
 const GRAVITY_Y: f64 = 500.0;
-const DEFAULT_ANGLE_DEG: f64 = 45.0;
-const DEFAULT_POWER: f64 = 800.0;
+const DEFAULT_ANGLE_DEG: f64 = 30.0;
+const DEFAULT_POWER: f64 = 1000.0;
 
 #[derive(Clone)]
 struct Projectile {
