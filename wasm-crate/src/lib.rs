@@ -5,7 +5,8 @@ const WORLD_WIDTH: f64 = 2550.0;
 const WORLD_HEIGHT: f64 = 1440.0;
 const CANNON_PIVOT_X: f64 = 500.0;
 const CANNON_PIVOT_Y: f64 = 950.0;
-const BARREL_LENGTH: f64 = 165.0;
+const BARREL_TIP_OFFSET_X: f64 = 150.0;
+const BARREL_TIP_OFFSET_Y: f64 = -50.0;
 const GRAVITY_Y: f64 = 500.0;
 const DEFAULT_ANGLE_DEG: f64 = 30.0;
 const DEFAULT_POWER: f64 = 1000.0;
@@ -31,7 +32,10 @@ fn launch_direction(angle_deg: f64) -> Vector2<f64> {
 
 fn barrel_tip(angle_deg: f64) -> Point2<f64> {
     let pivot = Point2::new(CANNON_PIVOT_X, CANNON_PIVOT_Y);
-    pivot + launch_direction(angle_deg) * BARREL_LENGTH
+    let angle_rad = angle_deg.to_radians();
+    let rotation = Rotation2::new(-angle_rad);
+    let local_tip_offset = Vector2::new(BARREL_TIP_OFFSET_X, BARREL_TIP_OFFSET_Y);
+    pivot + rotation * local_tip_offset
 }
 
 fn initial_velocity(angle_deg: f64, power: f64) -> Vector2<f64> {
