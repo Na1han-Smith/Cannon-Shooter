@@ -124,4 +124,12 @@ impl Game {
     pub fn set_power(&mut self, power: f64) {
         self.power = power.clamp(400.0, 2000.0);
     }
+
+    pub fn barrel_tip_x(&self) -> f64 {
+        barrel_tip(self.angle_deg).x
+    }
+
+    pub fn barrel_tip_y(&self) -> f64 {
+        barrel_tip(self.angle_deg).y
+    }
 }
