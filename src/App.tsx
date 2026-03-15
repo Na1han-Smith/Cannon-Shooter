@@ -11,12 +11,25 @@ type ProjectileState = {
     y: number;
 };
 
+type ExplosionState = {
+    active: boolean;
+    x: number;
+    y: number;
+};
+
 export default function App() {
     const gameRef = useRef<Game | null>(null);
     const animationFrameRef = useRef<number | null>(null);
     const lastTimeRef = useRef<number | null>(null);
 
+    const [angle, setAngle] = useState(30);
+    const [power, setPower] = useState(1000);
     const [projectile, setProjectile] = useState<ProjectileState>({
+        active: false,
+        x: 0,
+        y: 0,
+    });
+    const [explosion, setExplosion] = useState<ExplosionState>({
         active: false,
         x: 0,
         y: 0,
@@ -24,9 +37,13 @@ export default function App() {
 
     useEffect(() => {
         let mounted = true;
+
         const start = async () => {
             await init();
+
             const game = new Game();
+            game.set_angle(angle);
+            game.set_power(power);
             gameRef.current = game;
 
             const tick = (time: number) => {
@@ -52,22 +69,61 @@ export default function App() {
 
         return () => {
             mounted = false;
+
             if (animationFrameRef.current !== null) {
                 cancelAnimationFrame(animationFrameRef.current);
             }
         };
     }, []);
 
+    const handleAngleChange = (value: number) => {
+        setAngle(value);
+        gameRef.current?.set_angle(value);
+    };
+
+    const handlePowerChange = (value: number) => {
+        setPower(value);
+        gameRef.current?.set_power(value);
+    };
+
     const handleFire = () => {
-        gameRef.current?.fire();
+        if (!gameRef.current) return;
+
+        const x = gameRef.current.barrel_tip_x();
+        const y = gameRef.current.barrel_tip_y();
+
+        setExplosion({
+            active: true,
+            x,
+            y,
+        });
+
+        gameRef.current.fire();
+
+        window.setTimeout(() => {
+            setExplosion((prev) => ({
+                ...prev,
+                active: false,
+            }));
+        }, 20000);
     };
 
     return (
         <div className="viewport">
             <div className="game-scene">
                 <img className="background-image" src={background} alt="Background" />
-                <GameLayer projectile={projectile} />
-                <ControlsLayer onFire={handleFire} />
+                <GameLayer
+                    angle={angle}
+                    projectile={projectile}
+                    explosion={explosion}
+                />
+                <ControlsLayer
+                    angle={angle}
+                    power={power}
+                    onAngleChange={handleAngleChange}
+                    onPowerChange={handlePowerChange}
+                    onFire={handleFire}
+                />
             </div>
         </div>
     );
