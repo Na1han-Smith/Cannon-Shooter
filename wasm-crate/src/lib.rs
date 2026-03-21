@@ -1,4 +1,4 @@
-use nalgebra::{Point2, Rotation2, Vector2};
+use nalgebra::{distance, Point2, Rotation2, Vector2};
 use wasm_bindgen::prelude::*;
 
 const WORLD_WIDTH: f64 = 2550.0;
@@ -10,11 +10,18 @@ const BARREL_TIP_OFFSET_Y: f64 = -50.0;
 const GRAVITY_Y: f64 = 500.0;
 const DEFAULT_ANGLE_DEG: f64 = 30.0;
 const DEFAULT_POWER: f64 = 1000.0;
-
+const PROJECTILE_RADIUS: f64 = 22.0;
+const TARGET_RADIUS: f64 = 60.0;
 #[derive(Clone)]
 struct Projectile {
     position: Point2<f64>,
     velocity: Vector2<f64>,
+}
+
+#[derive(Clone)]
+struct Target {
+    center: Point2<f64>,
+    radius: f64,
 }
 
 #[wasm_bindgen]
@@ -22,6 +29,8 @@ pub struct Game {
     angle_deg: f64,
     power: f64,
     projectile: Option<Projectile>,
+    target: Target,
+    score: u32,
 }
 
 fn launch_direction(angle_deg: f64) -> Vector2<f64> {
@@ -48,6 +57,20 @@ fn step_projectile(position: &mut Point2<f64>, velocity: &mut Vector2<f64>, dt: 
     *position += *velocity * dt;
 }
 
+fn random_range(min: f64, max: f64) -> f64 {
+    min + js_sys::Math::random() * (max - min)
+}
+
+fn spawn_target() -> Target {
+    let x = random_range(WORLD_WIDTH * 0.65, WORLD_WIDTH * 0.92);
+    let y = random_range(WORLD_HEIGHT * 0.25, WORLD_HEIGHT * 0.75);
+
+    Target {
+        center: Point2::new(x, y),
+        radius: TARGET_RADIUS,
+    }
+}
+
 #[wasm_bindgen]
 impl Game {
     #[wasm_bindgen(constructor)]
@@ -58,7 +81,13 @@ impl Game {
             angle_deg: DEFAULT_ANGLE_DEG,
             power: DEFAULT_POWER,
             projectile: None,
+            target: spawn_target(),
+            score: 0,
         }
+    }
+
+    pub fn score(&self) -> u32 {
+        self.score
     }
 
     pub fn fire(&mut self) {
@@ -78,6 +107,15 @@ impl Game {
     pub fn update(&mut self, dt: f64) {
         if let Some(projectile) = &mut self.projectile {
             step_projectile(&mut projectile.position, &mut projectile.velocity, dt);
+
+            if distance(&projectile.position, &self.target.center)
+                <= PROJECTILE_RADIUS + self.target.radius
+            {
+                self.score += 1;
+                self.projectile = None;
+                self.target = spawn_target();
+                return;
+            }
 
             let x = projectile.position.x;
             let y = projectile.position.y;
@@ -107,6 +145,18 @@ impl Game {
             .as_ref()
             .map(|p| p.position.y)
             .unwrap_or(-9999.0)
+    }
+
+    pub fn target_x(&self) -> f64 {
+        self.target.center.x
+    }
+
+    pub fn target_y(&self) -> f64 {
+        self.target.center.y
+    }
+
+    pub fn target_radius(&self) -> f64 {
+        self.target.radius
     }
 
     pub fn angle(&self) -> f64 {
