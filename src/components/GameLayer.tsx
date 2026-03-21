@@ -1,6 +1,7 @@
 import cannonBarrel from "../assets/cannon.png";
 import cannonBall from "../assets/cannonBall.png";
 import explosionGif from "../assets/explosion.gif";
+import targetImage from "../assets/target.png";
 
 type Props = {
     angle: number;
@@ -14,12 +15,18 @@ type Props = {
         x: number;
         y: number;
     };
+    target: {
+        x: number;
+        y: number;
+        radius: number;
+    };
 };
 
 const WORLD_WIDTH = 2550;
 const WORLD_HEIGHT = 1440;
+const TARGET_Y_OFFSET = 35;
 
-export default function GameLayer({ angle, projectile, explosion }: Props) {
+export default function GameLayer({ angle, projectile, explosion, target }: Props) {
     return (
         <div className="game-layer">
             <img
@@ -28,6 +35,19 @@ export default function GameLayer({ angle, projectile, explosion }: Props) {
                 alt="Cannon barrel"
                 style={{
                     transform: `rotate(${-angle}deg)`,
+                }}
+            />
+
+            <img
+                className="target"
+                src={targetImage}
+                alt="Target"
+                style={{
+                    left: `${(target.x / WORLD_WIDTH) * 100}%`,
+                    top: `${((target.y + TARGET_Y_OFFSET) / WORLD_HEIGHT) * 100}%`,
+                    width: `${((target.radius * 2) / WORLD_WIDTH) * 100}%`,
+                    aspectRatio: "1 / 1",
+                    transform: "translate(-50%, -50%)",
                 }}
             />
 

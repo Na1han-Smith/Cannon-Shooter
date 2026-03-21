@@ -3,6 +3,7 @@ import init, { Game } from "./wasm_pkg/wasm_crate";
 import background from "./assets/background.png";
 import GameLayer from "./components/GameLayer";
 import ControlsLayer from "./components/ControlsLayer";
+import HUDLayer from "./components/HUDLayer.tsx";
 import "./App.css";
 
 type ProjectileState = {
@@ -17,22 +18,37 @@ type ExplosionState = {
     y: number;
 };
 
+type TargetState = {
+    x: number;
+    y: number;
+    radius: number;
+};
+
 export default function App() {
     const gameRef = useRef<Game | null>(null);
     const animationFrameRef = useRef<number | null>(null);
     const lastTimeRef = useRef<number | null>(null);
 
+    const [score, setScore] = useState(0);
     const [angle, setAngle] = useState(30);
     const [power, setPower] = useState(1000);
+
     const [projectile, setProjectile] = useState<ProjectileState>({
         active: false,
         x: 0,
         y: 0,
     });
+
     const [explosion, setExplosion] = useState<ExplosionState>({
         active: false,
         x: 0,
         y: 0,
+    });
+
+    const [target, setTarget] = useState<TargetState>({
+        x: 0,
+        y: 0,
+        radius: 45,
     });
 
     useEffect(() => {
@@ -45,6 +61,12 @@ export default function App() {
             game.set_angle(angle);
             game.set_power(power);
             gameRef.current = game;
+
+            setTarget({
+                x: game.target_x(),
+                y: game.target_y(),
+                radius: game.target_radius(),
+            });
 
             const tick = (time: number) => {
                 if (!mounted || !gameRef.current) return;
@@ -60,16 +82,21 @@ export default function App() {
                     x: gameRef.current.projectile_x(),
                     y: gameRef.current.projectile_y(),
                 });
+
+                setTarget({
+                    x: gameRef.current.target_x(),
+                    y: gameRef.current.target_y(),
+                    radius: gameRef.current.target_radius(),
+                });
+                setScore(gameRef.current.score());
                 animationFrameRef.current = requestAnimationFrame(tick);
             };
             animationFrameRef.current = requestAnimationFrame(tick);
         };
-
         start().catch(console.error);
 
         return () => {
             mounted = false;
-
             if (animationFrameRef.current !== null) {
                 cancelAnimationFrame(animationFrameRef.current);
             }
@@ -88,7 +115,6 @@ export default function App() {
 
     const handleFire = () => {
         if (!gameRef.current) return;
-
         const x = gameRef.current.barrel_tip_x();
         const y = gameRef.current.barrel_tip_y();
 
@@ -97,7 +123,6 @@ export default function App() {
             x,
             y,
         });
-
         gameRef.current.fire();
 
         window.setTimeout(() => {
@@ -105,25 +130,29 @@ export default function App() {
                 ...prev,
                 active: false,
             }));
-        }, 20000);
+        }, 1500);
     };
 
     return (
         <div className="viewport">
             <div className="game-scene">
                 <img className="background-image" src={background} alt="Background" />
-                <GameLayer
-                    angle={angle}
-                    projectile={projectile}
-                    explosion={explosion}
-                />
-                <ControlsLayer
-                    angle={angle}
-                    power={power}
-                    onAngleChange={handleAngleChange}
-                    onPowerChange={handlePowerChange}
-                    onFire={handleFire}
-                />
+                <div className="game-shell">
+                    <HUDLayer score={score} />
+                    <GameLayer
+                        angle={angle}
+                        projectile={projectile}
+                        explosion={explosion}
+                        target={target}
+                    />
+                    <ControlsLayer
+                        angle={angle}
+                        power={power}
+                        onAngleChange={handleAngleChange}
+                        onPowerChange={handlePowerChange}
+                        onFire={handleFire}
+                    />
+                </div>
             </div>
         </div>
     );

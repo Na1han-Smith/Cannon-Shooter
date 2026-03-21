@@ -1,73 +1,113 @@
-# React + TypeScript + Vite
+# Cannon Shooter -- Rust WebAssembly Widget
+This project is a simple physics-based cannon game built using Rust
+compiled to WebAssembly with a React frontend.
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The core game logic runs in Rust and is exposed to JavaScript using
+wasm-bindgen. The React interface displays the game state and allows
+the user to control the cannon.
+------------------------------------------------------------------------
 
-Currently, two official plugins are available:
+# Features
+You must hit the target to increase your score. Use sliders to control cannon angle and power, then press fire to fire cannon ball.
+-   Cannon that fires projectiles using physics simulation
+-   Adjustable angle and power
+-   Gravity-based projectile motion
+-   Random target spawning
+-   Collision detection
+-   Score tracking
+-   Explosion animation when firing
+-   React-based UI
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+The physics calculations use the nalgebra crate for vector math.
+------------------------------------------------------------------------
 
-## React Compiler
+# Technologies Used
 
-The React Compiler is currently not compatible with SWC. See [this issue](https://github.com/vitejs/vite-plugin-react/issues/428) for tracking the progress.
+## Rust
 
-## Expanding the ESLint configuration
+-   wasm-bindgen
+-   nalgebra
+-   console_error_panic_hook
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Frontend
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+-   React
+-   TypeScript
+-   Vite
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+------------------------------------------------------------------------
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+# Project Structure
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+    src/
+     ├── components/
+     │    ├── GameLayer.tsx      # Renders cannon, projectile, target
+     │    ├── ControlsLayer.tsx  # Angle/power controls and fire button
+     │    └── HUDLayer.tsx       # Score display
+     │
+     ├── assets/                 # Images used in the game
+     │
+     ├── App.tsx                 # Main React application
+     └── main.tsx                # React entry point
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+    wasm-crate/
+     ├── src/lib.rs              # Rust game logic
+     ├── Cargo.toml              # Rust dependencies
+     └── pkg/                    # Generated wasm package
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+
+------------------------------------------------------------------------
+
+# How to Run the Project
+
+### 1. Install Rust
+
+If Rust is not installed:
+
+https://rustup.rs
+
+------------------------------------------------------------------------
+
+### 2. Install wasm-pack
+
+    cargo install wasm-pack
+
+------------------------------------------------------------------------
+
+### 3. Build the Rust WebAssembly module
+
+Navigate to the Rust crate:
+
+    cd wasm-crate
+
+Build the wasm package:
+
+    wasm-pack build --target web --out-dir ../src/wasm_pkg
+
+------------------------------------------------------------------------
+
+### 4. Install frontend dependencies
+
+From the project root:
+
+    npm install
+
+------------------------------------------------------------------------
+
+### 5. Run the development server
+
+    npm run dev
+
+Then open the browser at:
+
+    http://localhost:5173
+
+------------------------------------------------------------------------
+
+# Author
+
+Nathan Smith - 46725915
+
+COSC473: Decentralised Applications on the Web
+
+Assignment 1: WASM Widget
